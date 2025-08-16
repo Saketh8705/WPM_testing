@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airport Issue Reporting System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .kanban-column {
+            scroll-snap-align: start;
+        }
+        .kanban-container::-webkit-scrollbar {
+            height: 8px;
+        }
+        .kanban-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .kanban-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .modal-bg {
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+    <!-- Login Page -->
+    <div id="login-page" class="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-sky-500 to-indigo-600 p-4">
+        <div class="text-center text-white mb-12">
+            <svg class="w-20 h-20 mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+            </svg>
+            <h1 class="text-4xl md:text-5xl font-bold">Airport Operations Hub</h1>
+            <p class="text-lg md:text-xl mt-2 text-indigo-200">Streamlining Feedback & Resolution</p>
+        </div>
+        <div class="w-full max-w-sm bg-white/20 backdrop-blur-lg p-8 rounded-2xl shadow-2xl">
+            <h2 class="text-2xl font-semibold text-white text-center mb-6">Select Your Role</h2>
+            <div class="space-y-4">
+                <button id="login-staff" class="w-full bg-white text-indigo-600 font-bold py-3 px-4 rounded-xl hover:bg-slate-100 transition-transform transform hover:scale-105 shadow-lg flex items-center justify-center space-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                    <span>Staff Login</span>
+                </button>
+                <button id="login-passenger" class="w-full bg-indigo-500 text-white font-bold py-3 px-4 rounded-xl hover:bg-indigo-700 transition-transform transform hover:scale-105 shadow-lg flex items-center justify-center space-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                    <span>Passenger Login</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" class="hidden min-h-screen">
+        <header class="bg-white shadow-md p-4 flex justify-between items-center sticky top-0 z-20">
+            <h1 id="header-title" class="text-2xl font-bold text-indigo-600"></h1>
+            <button id="logout-btn" class="bg-red-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-600 transition">Logout</button>
+        </header>
+
+        <main class="p-4 md:p-8">
+            <!-- Staff Dashboard -->
+            <div id="staff-dashboard" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold">Issues Dashboard</h2>
+                    <button id="staff-report-btn" class="bg-indigo-600 text-white font-bold py-2 px-5 rounded-lg hover:bg-indigo-700 transition shadow">Report New Issue</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 kanban-container">
+                    <!-- Reported Column -->
+                    <div class="bg-white p-4 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-bold mb-4 flex items-center text-red-600"><div class="w-3 h-3 bg-red-500 rounded-full mr-2"></div>Reported</h3>
+                        <div id="staff-reported-col" class="space-y-4 h-[60vh] overflow-y-auto pr-2"></div>
+                    </div>
+                    <!-- In Progress Column -->
+                    <div class="bg-white p-4 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-bold mb-4 flex items-center text-yellow-600"><div class="w-3 h-3 bg-yellow-500 rounded-full mr-2"></div>In Progress</h3>
+                        <div id="staff-inprogress-col" class="space-y-4 h-[60vh] overflow-y-auto pr-2"></div>
+                    </div>
+                    <!-- Resolved Column -->
+                    <div class="bg-white p-4 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-bold mb-4 flex items-center text-green-600"><div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>Resolved</h3>
+                        <div id="staff-resolved-col" class="space-y-4 h-[60vh] overflow-y-auto pr-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Passenger Dashboard -->
+            <div id="passenger-dashboard" class="hidden">
+                 <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold">My Reported Issues</h2>
+                    <button id="passenger-report-btn" class="bg-indigo-600 text-white font-bold py-2 px-5 rounded-lg hover:bg-indigo-700 transition shadow">Report an Issue</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Reported Column -->
+                    <div class="bg-white p-4 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-bold mb-4 flex items-center text-red-600"><div class="w-3 h-3 bg-red-500 rounded-full mr-2"></div>Pending Resolution</h3>
+                        <div id="passenger-reported-col" class="space-y-4 h-[60vh] overflow-y-auto pr-2"></div>
+                    </div>
+                     <!-- Resolved Column -->
+                    <div class="bg-white p-4 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-bold mb-4 flex items-center text-green-600"><div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>Resolved</h3>
+                        <div id="passenger-resolved-col" class="space-y-4 h-[60vh] overflow-y-auto pr-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Portal (SOS) Section -->
+            <div id="portal-section" class="mt-12">
+                <div class="max-w-4xl mx-auto bg-white p-6 rounded-2xl shadow-xl border border-red-200">
+                    <h2 class="text-2xl font-bold text-center text-red-700 mb-4">Emergency Portal (SOS)</h2>
+                    <p class="text-center text-slate-600 mb-6">For urgent issues requiring immediate attention. This will alert the respective department instantly.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <button class="portal-btn bg-red-100 text-red-800 p-4 rounded-lg font-semibold hover:bg-red-200 transition flex flex-col items-center space-y-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+                            <span>First-Aid / Medical</span>
+                        </button>
+                        <button class="portal-btn bg-yellow-100 text-yellow-800 p-4 rounded-lg font-semibold hover:bg-yellow-200 transition flex flex-col items-center space-y-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>
+                            <span>Harassment / Misconduct</span>
+                        </button>
+                        <button class="portal-btn bg-blue-100 text-blue-800 p-4 rounded-lg font-semibold hover:bg-blue-200 transition flex flex-col items-center space-y-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v.01M12 12v.01M12 12v.01M12 12v.01M12 12a2.5 2.5 0 00-2.5 2.5M12 12a2.5 2.5 0 012.5 2.5" /></svg>
+                            <span>Fraud / Missing Item</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Report Issue Modal -->
+    <div id="report-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden modal-bg opacity-0">
+        <div class="bg-white w-full max-w-lg rounded-xl shadow-2xl p-6 transform transition-transform scale-95">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold">Report an Issue</h2>
+                <button id="close-modal-btn" class="text-slate-500 hover:text-slate-800">&times;</button>
+            </div>
+            <form id="report-form">
+                <div class="space-y-4">
+                    <div>
+                        <label for="issue-category" class="block text-sm font-medium text-slate-700">Category</label>
+                        <select id="issue-category" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                            <!-- Options will be populated by JS -->
+                        </select>
+                    </div>
+                     <div>
+                        <label for="issue-subcategory" class="block text-sm font-medium text-slate-700">Sub-Category</label>
+                        <select id="issue-subcategory" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                            <!-- Options will be populated by JS -->
+                        </select>
+                    </div>
+                    <div>
+                        <label for="issue-description" class="block text-sm font-medium text-slate-700">Description</label>
+                        <textarea id="issue-description" rows="4" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="Please provide details..."></textarea>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end">
+                    <button type="submit" class="bg-indigo-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-indigo-700 transition">Submit Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Custom Message Box -->
+    <div id="message-box" class="fixed top-5 right-5 bg-green-500 text-white py-3 px-5 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300">
+        <p id="message-text"></p>
+    </div>
+
+    <script>
+        // --- DATA ---
+        // Dummy data to simulate a database
+        let issues = [
+            { id: 1, category: 'Sanitation', subCategory: 'Restroom Availability', description: 'Mens restroom near Gate A5 is closed without notice.', status: 'Reported', reportedBy: 'staff_member_1' },
+            { id: 2, category: 'Cabin Crew', subCategory: 'Pantry Availability', description: 'Flight BA249 is low on vegetarian meal options.', status: 'InProgress', reportedBy: 'staff_member_2', assignedTo: 'catering_lead' },
+            { id: 3, category: 'Security Systems', subCategory: 'CCTV Defect', description: 'CCTV camera #12 in Terminal 3 is offline.', status: 'Resolved', reportedBy: 'security_staff_1', assignedTo: 'tech_support' },
+            { id: 4, category: 'Boarding', subCategory: 'Boarding Pass Issue', description: 'My boarding pass for flight LH123 is not scanning.', status: 'Reported', reportedBy: 'passenger_123' },
+            { id: 5, category: 'Arrivals', subCategory: 'Luggage Damage', description: 'My blue suitcase was damaged on arrival from flight EK58.', status: 'Resolved', reportedBy: 'passenger_456' }
+        ];
+
+        const issueCategories = {
+            staff: {
+                'Cabin Crew': ['Passenger Misconduct', 'Pantry Availability', 'Last-minute Checks'],
+                'Sanitation': ['Restroom Availability', 'Staffing Shortage', 'Cleaning Supplies'],
+                'Security Systems': ['Boarding Issues', 'CCTV Defect', 'Access Control Failure']
+            },
+            passenger: {
+                'Boarding': ['Boarding Pass Issue', 'Lack of Guidance', 'Regulation Misunderstanding', 'Restroom Availability'],
+                'Arrivals': ['Luggage Misplacement', 'Luggage Damage', 'Excessive Wait Times']
+            }
+        };
+
+        let currentUser = null; // 'staff' or 'passenger'
+
+        // --- DOM ELEMENTS ---
+        const loginPage = document.getElementById('login-page');
+        const appPage = document.getElementById('app');
+        const loginStaffBtn = document.getElementById('login-staff');
+        const loginPassengerBtn = document.getElementById('login-passenger');
+        const logoutBtn = document.getElementById('logout-btn');
+        const headerTitle = document.getElementById('header-title');
+
+        const staffDashboard = document.getElementById('staff-dashboard');
+        const passengerDashboard = document.getElementById('passenger-dashboard');
+
+        const staffReportedCol = document.getElementById('staff-reported-col');
+        const staffInprogressCol = document.getElementById('staff-inprogress-col');
+        const staffResolvedCol = document.getElementById('staff-resolved-col');
+
+        const passengerReportedCol = document.getElementById('passenger-reported-col');
+        const passengerResolvedCol = document.getElementById('passenger-resolved-col');
+        
+        const reportModal = document.getElementById('report-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const reportForm = document.getElementById('report-form');
+        const categorySelect = document.getElementById('issue-category');
+        const subCategorySelect = document.getElementById('issue-subcategory');
+        
+        const messageBox = document.getElementById('message-box');
+        const messageText = document.getElementById('message-text');
+
+        // --- FUNCTIONS ---
+
+        function showMessage(message, type = 'success') {
+            messageText.textContent = message;
+            messageBox.className = `fixed top-5 right-5 text-white py-3 px-5 rounded-lg shadow-lg transform transition-transform duration-300 ${type === 'success' ? 'bg-green-500' : 'bg-red-500'}`;
+            messageBox.classList.remove('translate-x-full');
+            setTimeout(() => {
+                messageBox.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        // Render functions
+        function render() {
+            if (!currentUser) {
+                loginPage.style.display = 'flex';
+                appPage.style.display = 'none';
+            } else {
+                loginPage.style.display = 'none';
+                appPage.style.display = 'block';
+                headerTitle.textContent = currentUser === 'staff' ? 'Staff Dashboard' : 'Passenger Portal';
+                
+                if (currentUser === 'staff') {
+                    staffDashboard.style.display = 'block';
+                    passengerDashboard.style.display = 'none';
+                    renderStaffIssues();
+                } else {
+                    staffDashboard.style.display = 'none';
+                    passengerDashboard.style.display = 'block';
+                    renderPassengerIssues();
+                }
+            }
+        }
+
+        function createIssueCard(issue) {
+            const isStaff = currentUser === 'staff';
+            const reportedByText = isStaff ? `by ${issue.reportedBy}` : '';
+            
+            let buttons = '';
+            if (isStaff) {
+                if (issue.status === 'Reported') {
+                    buttons = `<button data-id="${issue.id}" data-action="takeup" class="w-full text-sm bg-yellow-500 text-white font-semibold py-1 px-3 rounded hover:bg-yellow-600 transition">Take Up</button>`;
+                } else if (issue.status === 'InProgress') {
+                    buttons = `<button data-id="${issue.id}" data-action="resolve" class="w-full text-sm bg-green-500 text-white font-semibold py-1 px-3 rounded hover:bg-green-600 transition">Mark as Resolved</button>`;
+                }
+            }
+
+            return `
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-lg shadow-sm" data-issue-id="${issue.id}">
+                    <p class="font-bold text-slate-900">${issue.subCategory}</p>
+                    <p class="text-sm text-slate-500 mb-2">${issue.category}</p>
+                    <p class="text-slate-700 text-sm mb-4">${issue.description}</p>
+                    <div class="mt-2">${buttons}</div>
+                </div>
+            `;
+        }
+
+        function renderStaffIssues() {
+            staffReportedCol.innerHTML = '';
+            staffInprogressCol.innerHTML = '';
+            staffResolvedCol.innerHTML = '';
+
+            issues.forEach(issue => {
+                const cardHTML = createIssueCard(issue);
+                if (issue.status === 'Reported') {
+                    staffReportedCol.innerHTML += cardHTML;
+                } else if (issue.status === 'InProgress') {
+                    staffInprogressCol.innerHTML += cardHTML;
+                } else {
+                    staffResolvedCol.innerHTML += cardHTML;
+                }
+            });
+        }
+
+        function renderPassengerIssues() {
+            passengerReportedCol.innerHTML = '';
+            passengerResolvedCol.innerHTML = '';
+            
+            // For demo, we assume passenger_123 and passenger_456 are "us"
+            const passengerIssues = issues.filter(i => i.reportedBy.startsWith('passenger'));
+
+            passengerIssues.forEach(issue => {
+                const cardHTML = createIssueCard(issue);
+                if (issue.status === 'Resolved') {
+                    passengerResolvedCol.innerHTML += cardHTML;
+                } else {
+                    passengerReportedCol.innerHTML += cardHTML;
+                }
+            });
+        }
+
+        // Modal functions
+        function openReportModal() {
+            populateCategoryDropdown();
+            reportModal.classList.remove('hidden');
+            setTimeout(() => {
+                reportModal.classList.remove('opacity-0');
+                reportModal.querySelector('div').classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeReportModal() {
+            reportModal.classList.add('opacity-0');
+            reportModal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                reportModal.classList.add('hidden');
+                reportForm.reset();
+            }, 300);
+        }
+
+        function populateCategoryDropdown() {
+            const categories = issueCategories[currentUser];
+            categorySelect.innerHTML = '<option value="">Select Category</option>';
+            for (const category in categories) {
+                categorySelect.innerHTML += `<option value="${category}">${category}</option>`;
+            }
+            populateSubCategoryDropdown();
+        }
+
+        function populateSubCategoryDropdown() {
+            const selectedCategory = categorySelect.value;
+            const categories = issueCategories[currentUser];
+            subCategorySelect.innerHTML = '<option value="">Select Sub-Category</option>';
+            if (selectedCategory && categories[selectedCategory]) {
+                categories[selectedCategory].forEach(sub => {
+                    subCategorySelect.innerHTML += `<option value="${sub}">${sub}</option>`;
+                });
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        loginStaffBtn.addEventListener('click', () => {
+            currentUser = 'staff';
+            render();
+        });
+
+        loginPassengerBtn.addEventListener('click', () => {
+            currentUser = 'passenger';
+            render();
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            currentUser = null;
+            render();
+        });
+        
+        // Modal triggers
+        document.getElementById('staff-report-btn').addEventListener('click', openReportModal);
+        document.getElementById('passenger-report-btn').addEventListener('click', openReportModal);
+        closeModalBtn.addEventListener('click', closeReportModal);
+        reportModal.addEventListener('click', (e) => {
+            if (e.target === reportModal) closeReportModal();
+        });
+        
+        categorySelect.addEventListener('change', populateSubCategoryDropdown);
+
+        // Form submission
+        reportForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newIssue = {
+                id: issues.length + 1,
+                category: categorySelect.value,
+                subCategory: subCategorySelect.value,
+                description: document.getElementById('issue-description').value,
+                status: 'Reported',
+                reportedBy: currentUser === 'staff' ? 'staff_member_new' : 'passenger_new'
+            };
+            issues.unshift(newIssue);
+            closeReportModal();
+            showMessage('Issue reported successfully!');
+            render();
+        });
+
+        // Handle issue actions (Take Up, Resolve) using event delegation
+        staffDashboard.addEventListener('click', (e) => {
+            const target = e.target;
+            if (target.tagName === 'BUTTON' && target.dataset.id) {
+                const issueId = parseInt(target.dataset.id, 10);
+                const action = target.dataset.action;
+                const issue = issues.find(i => i.id === issueId);
+
+                if (issue) {
+                    if (action === 'takeup') {
+                        issue.status = 'InProgress';
+                        issue.assignedTo = 'current_staff_user';
+                        showMessage(`Issue #${issue.id} is now In Progress.`);
+                    } else if (action === 'resolve') {
+                        issue.status = 'Resolved';
+                        showMessage(`Issue #${issue.id} has been resolved.`);
+                    }
+                    render();
+                }
+            }
+        });
+        
+        // Portal SOS buttons
+        document.querySelectorAll('.portal-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const alertType = btn.textContent.trim();
+                showMessage(`Emergency alert for "${alertType}" has been sent!`, 'alert');
+            });
+        });
+
+        // --- INITIALIZATION ---
+        render();
+    </script>
+</body>
+</html>
